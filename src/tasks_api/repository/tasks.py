@@ -18,3 +18,6 @@ class TaskRepository:
         self._session.add(row)
         self._session.flush()
         return row
+
+    def get(self, task_id: int) -> TaskRow | None:
+        return self._session.get(TaskRow, task_id)
