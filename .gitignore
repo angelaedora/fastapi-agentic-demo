@@ -18,3 +18,4 @@ artifacts/
 dist/
 build/
 *.egg-info/
+.schemathesis/

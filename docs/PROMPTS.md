@@ -99,7 +99,7 @@ Proof: junit totals before and after.
 Constraints: don't exclude schemathesis checks to get green.
 ```
 
-What this run actually found on its first fuzz pass (seed 42, 452 cases, 10 unique failures across 5 operations): a 500 for ids and offsets above 2^63-1 (SQLite overflow), an undocumented 400 for non-UTF-8 bodies, and 405 responses whose `Allow` header listed one method instead of all of them. All three are fixed in `b674d23`-era history with tests in `tests/test_fuzz_regressions.py`.
+What this run actually found on its first fuzz pass (seed 42, 452 cases, 10 unique failures across 5 operations): a 500 for ids and offsets above 2^63-1 (SQLite overflow), an undocumented 400 for non-UTF-8 bodies, and 405 responses whose `Allow` header listed one method instead of all of them. All three were fixed in the commit `fix(api): close schemathesis findings ...`, with regression tests in `tests/test_fuzz_regressions.py`.
 
 ## Next steps: parallel agents and fuzzing
 

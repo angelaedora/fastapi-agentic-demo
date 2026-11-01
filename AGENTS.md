@@ -33,3 +33,9 @@ uv run tools/verify all --start --json
 
 - For a change to request/response shapes, also run `uv run tools/verify fuzz --start` and report the junit totals.
 - Never kill processes by name. `tools/verify stop` stops only the server it started.
+
+## pstack and the verification skill
+
+- pstack 0.15.36 (`cursor/plugins@ae5650f`) is vendored: skills in `.cursor/skills/`, agents in `.cursor/agents/`, upstream docs and provenance in `vendor/pstack/`, mirrored for Claude Code via `.claude/` symlinks. Do not edit vendored files; run `tools/sync-pstack <ref>`.
+- `.cursor/skills/verify-tasks-api/` is this repo's verification skill. Use it to launch, drive, and prove behavior. When an endpoint, check, or gotcha changes, update its `features/` file in the same commit; `tests/test_feature_map.py` enforces shape and coverage.
+- Setup, daily loop, and what needs the Cursor app: `docs/PSTACK_SETUP.md`.
