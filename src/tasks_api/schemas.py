@@ -12,6 +12,8 @@ from pydantic import (
     model_validator,
 )
 
+MAX_INT64 = 2**63 - 1
+
 Title = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200, pattern=r"\S")
 ]

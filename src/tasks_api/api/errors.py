@@ -27,3 +27,6 @@ NOT_FOUND: Responses = {404: {"model": ErrorDetail, "description": "Task not fou
 CONFLICT: Responses = {
     409: {"model": ErrorDetail, "description": "Another task already has this title"}
 }
+BAD_BODY: Responses = {
+    400: {"model": ErrorDetail, "description": "Request body could not be decoded"}
+}

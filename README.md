@@ -33,7 +33,7 @@ Configuration (environment variables):
 
 | Field | Type | Rules |
 |---|---|---|
-| `id` | integer | Assigned by the server. |
+| `id` | integer | Assigned by the server. Path ids must be 1 to 9223372036854775807 (SQLite's 64-bit range); anything else is `422`. |
 | `title` | string | Required, 1-200 characters after trimming whitespace. Unique (case-insensitive). |
 | `description` | string or null | Optional, up to 2000 characters. |
 | `status` | `"todo"` \| `"doing"` \| `"done"` | Defaults to `"todo"`. |
@@ -46,10 +46,10 @@ Unknown fields in request bodies are rejected with `422`.
 | Method | Path | Success | Errors |
 |---|---|---|---|
 | `GET` | `/health` | `200` | |
-| `POST` | `/tasks` | `201` + `Location` header | `409`, `422` |
+| `POST` | `/tasks` | `201` + `Location` header | `400`, `409`, `422` |
 | `GET` | `/tasks` | `200` | `422` |
 | `GET` | `/tasks/{task_id}` | `200` | `404`, `422` |
-| `PATCH` | `/tasks/{task_id}` | `200` | `404`, `409`, `422` |
+| `PATCH` | `/tasks/{task_id}` | `200` | `400`, `404`, `409`, `422` |
 | `DELETE` | `/tasks/{task_id}` | `204` | `404`, `422` |
 
 ### `GET /health`
@@ -85,7 +85,7 @@ Query parameters, all optional:
 |---|---|---|---|
 | `status` | `todo` \| `doing` \| `done` | | Only tasks with this status |
 | `limit` | integer 1-100 | `50` | Page size |
-| `offset` | integer >= 0 | `0` | Items to skip |
+| `offset` | integer 0-9223372036854775807 | `0` | Items to skip |
 
 Results are ordered by `id` ascending.
 
@@ -165,6 +165,14 @@ curl -s -X POST localhost:8000/tasks -H 'content-type: application/json' -d '{"t
   {"type": "enum", "loc": ["body", "status"], "msg": "Input should be 'todo', 'doing' or 'done'", "input": "later", "ctx": {"expected": "'todo', 'doing' or 'done'"}}
 ]}
 ```
+
+`400` means the request body could not be decoded at all (for example, bytes that are not UTF-8):
+
+```json
+{"detail": "There was an error parsing the body"}
+```
+
+`405` is returned for a method a path does not support. Its `Allow` header lists every method the path does support, for example `Allow: GET, POST` on `/tasks`.
 
 ## Logs
 
