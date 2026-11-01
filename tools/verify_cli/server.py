@@ -64,6 +64,12 @@ def plan_start(run_id: str, port: int | None) -> tuple[list[str], dict[str, str]
 
 def pid_alive(pid: int) -> bool:
     try:
+        reaped, _ = os.waitpid(pid, os.WNOHANG)
+    except ChildProcessError:
+        reaped = 0
+    if reaped == pid:
+        return False
+    try:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
