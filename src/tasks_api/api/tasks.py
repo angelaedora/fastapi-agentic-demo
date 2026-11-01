@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 
 from tasks_api.api.deps import get_task_service
 from tasks_api.api.errors import CONFLICT, NOT_FOUND, Responses
-from tasks_api.schemas import Task, TaskCreate, TaskPage, TaskStatus
+from tasks_api.schemas import Task, TaskCreate, TaskPage, TaskStatus, TaskUpdate
 from tasks_api.services.tasks import TaskService
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -46,3 +46,8 @@ def list_tasks(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> TaskPage:
     return service.list(status, limit, offset)
+
+
+@router.patch("/{task_id}", operation_id="updateTask", responses={**NOT_FOUND, **CONFLICT})
+def update_task(task_id: int, body: TaskUpdate, service: Service) -> Task:
+    return service.update(task_id, body)

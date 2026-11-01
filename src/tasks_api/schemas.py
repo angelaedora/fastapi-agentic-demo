@@ -2,9 +2,19 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    WithJsonSchema,
+    model_validator,
+)
 
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Title = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200, pattern=r"\S")
+]
 Description = Annotated[str, Field(max_length=2000)]
 
 
@@ -53,6 +63,30 @@ class TaskPage(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+NON_NULL_TITLE = WithJsonSchema(
+    {"type": "string", "minLength": 1, "maxLength": 200, "pattern": r"\S"}
+)
+NON_NULL_STATUS = WithJsonSchema({"type": "string", "enum": [s.value for s in TaskStatus]})
+
+
+class TaskUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: Annotated[Title | None, NON_NULL_TITLE] = None
+    description: Description | None = None
+    status: Annotated[TaskStatus | None, NON_NULL_STATUS] = None
+
+    @model_validator(mode="after")
+    def reject_explicit_nulls(self) -> "TaskUpdate":
+        for name in ("title", "status"):
+            if name in self.model_fields_set and getattr(self, name) is None:
+                raise ValueError(f"{name} cannot be null")
+        return self
+
+    def changes(self) -> dict[str, object]:
+        return self.model_dump(exclude_unset=True)
 
 
 def title_key(title: str) -> str:

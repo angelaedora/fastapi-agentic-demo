@@ -2,7 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tasks_api.db.models import TaskRow
-from tasks_api.schemas import TaskCreate, TaskStatus, title_key
+from tasks_api.schemas import TaskCreate, TaskStatus, TaskUpdate, title_key
 
 
 class TaskRepository:
@@ -30,3 +30,11 @@ class TaskRepository:
         total = self._session.scalar(select(func.count()).select_from(query.subquery())) or 0
         rows = self._session.scalars(query.order_by(TaskRow.id).limit(limit).offset(offset))
         return list(rows), total
+
+    def update(self, row: TaskRow, changes: TaskUpdate) -> TaskRow:
+        for field, value in changes.changes().items():
+            setattr(row, field, value.value if isinstance(value, TaskStatus) else value)
+        if "title" in changes.model_fields_set and changes.title is not None:
+            row.title_key = title_key(changes.title)
+        self._session.flush()
+        return row
