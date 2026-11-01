@@ -1,7 +1,8 @@
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tasks_api.db.models import TaskRow
-from tasks_api.schemas import TaskCreate, title_key
+from tasks_api.schemas import TaskCreate, TaskStatus, title_key
 
 
 class TaskRepository:
@@ -21,3 +22,11 @@ class TaskRepository:
 
     def get(self, task_id: int) -> TaskRow | None:
         return self._session.get(TaskRow, task_id)
+
+    def list(self, status: TaskStatus | None, limit: int, offset: int) -> tuple[list[TaskRow], int]:
+        query = select(TaskRow)
+        if status is not None:
+            query = query.where(TaskRow.status == status.value)
+        total = self._session.scalar(select(func.count()).select_from(query.subquery())) or 0
+        rows = self._session.scalars(query.order_by(TaskRow.id).limit(limit).offset(offset))
+        return list(rows), total

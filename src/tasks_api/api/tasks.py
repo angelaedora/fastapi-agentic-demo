@@ -1,10 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from tasks_api.api.deps import get_task_service
 from tasks_api.api.errors import CONFLICT, NOT_FOUND, Responses
-from tasks_api.schemas import Task, TaskCreate
+from tasks_api.schemas import Task, TaskCreate, TaskPage, TaskStatus
 from tasks_api.services.tasks import TaskService
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -36,3 +36,13 @@ def create_task(body: TaskCreate, response: Response, service: Service) -> Task:
 @router.get("/{task_id}", operation_id="getTask", responses=NOT_FOUND)
 def get_task(task_id: int, service: Service) -> Task:
     return service.get(task_id)
+
+
+@router.get("", operation_id="listTasks")
+def list_tasks(
+    service: Service,
+    status: TaskStatus | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> TaskPage:
+    return service.list(status, limit, offset)

@@ -48,5 +48,12 @@ class Task(BaseModel):
     created_at: UtcDatetime
 
 
+class TaskPage(BaseModel):
+    items: list[Task]
+    total: int
+    limit: int
+    offset: int
+
+
 def title_key(title: str) -> str:
     return title.strip().casefold()
