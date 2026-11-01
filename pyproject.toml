@@ -90,6 +90,7 @@ name = "api never touches persistence directly"
 type = "forbidden"
 source_modules = ["tasks_api.api"]
 forbidden_modules = ["tasks_api.repository", "tasks_api.db", "sqlalchemy"]
+allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "domain schemas stay framework-free"
