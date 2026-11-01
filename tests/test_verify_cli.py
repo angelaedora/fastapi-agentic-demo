@@ -48,3 +48,10 @@ def test_logs_select_filters_and_tails(tmp_path: Path) -> None:
     assert len(entries) == 6
     assert [e["request_id"] for e in logs.select(entries, status=404, tail=2)] == ["r2", "r4"]
     assert logs.select(entries, grep='"r5"') == [lines[5]]
+
+
+def test_global_flags_work_after_the_subcommand(capsys: pytest.CaptureFixture[str]) -> None:
+    code = cli.main(["list", "--json"])
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert payload["command"] == "list"

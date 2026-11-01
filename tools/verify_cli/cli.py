@@ -24,6 +24,20 @@ class Target:
         self.started = started
 
 
+def add_common_options(parser: argparse.ArgumentParser, *, defaults: bool) -> None:
+    def default(value: object) -> object:
+        return value if defaults else argparse.SUPPRESS
+
+    parser.add_argument("--base-url", default=default(None), help="target a running server")
+    parser.add_argument("--log-file", type=Path, default=default(None), help="JSON log to read")
+    parser.add_argument(
+        "--json", action="store_true", default=default(False), help="emit one JSON document"
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", default=default(False), help="plan only; no side effects"
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="tools/verify",
@@ -34,11 +48,16 @@ def build_parser() -> argparse.ArgumentParser:
             "or writing files."
         ),
     )
-    parser.add_argument("--base-url", help="target an already running server")
-    parser.add_argument("--log-file", type=Path, help="structured JSON log to read")
-    parser.add_argument("--json", action="store_true", help="emit one JSON document")
-    parser.add_argument("--dry-run", action="store_true", help="plan only; no side effects")
+    add_common_options(parser, defaults=True)
+    common = argparse.ArgumentParser(add_help=False)
+    add_common_options(common, defaults=False)
     sub = parser.add_subparsers(dest="command", required=True)
+    original_add_parser = sub.add_parser
+
+    def add_parser(name: str, **kwargs: Any) -> argparse.ArgumentParser:
+        return original_add_parser(name, parents=[common], **kwargs)
+
+    sub.add_parser = add_parser  # type: ignore[method-assign]
 
     serve = sub.add_parser("serve", help="start an isolated server (own port, db, log)")
     serve.add_argument("--port", type=int)
