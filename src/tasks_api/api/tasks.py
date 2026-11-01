@@ -51,3 +51,14 @@ def list_tasks(
 @router.patch("/{task_id}", operation_id="updateTask", responses={**NOT_FOUND, **CONFLICT})
 def update_task(task_id: int, body: TaskUpdate, service: Service) -> Task:
     return service.update(task_id, body)
+
+
+@router.delete(
+    "/{task_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="deleteTask",
+    responses=NOT_FOUND,
+)
+def delete_task(task_id: int, service: Service) -> Response:
+    service.delete(task_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -38,3 +38,7 @@ class TaskRepository:
             row.title_key = title_key(changes.title)
         self._session.flush()
         return row
+
+    def delete(self, row: TaskRow) -> None:
+        self._session.delete(row)
+        self._session.flush()

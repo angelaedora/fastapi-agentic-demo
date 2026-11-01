@@ -41,3 +41,11 @@ class TaskService:
                 return Task.model_validate(repository.update(row, changes))
         except IntegrityError as exc:
             raise DuplicateTitleError(changes.title or "") from exc
+
+    def delete(self, task_id: int) -> None:
+        with self._storage.session() as session:
+            repository = TaskRepository(session)
+            row = repository.get(task_id)
+            if row is None:
+                raise TaskNotFoundError(task_id)
+            repository.delete(row)
