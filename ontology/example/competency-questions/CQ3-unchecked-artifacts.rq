@@ -1,0 +1,8 @@
+# CQ: Which artifacts have neither a passed gate nor a human review?
+# expect: rows == 0
+PREFIX : <https://example.org/agent-ops#>
+SELECT ?artifact WHERE {
+  ?artifact a :Artifact .
+  FILTER NOT EXISTS { ?artifact :passedGate ?g }
+  FILTER NOT EXISTS { ?artifact :reviewedBy ?p }
+}

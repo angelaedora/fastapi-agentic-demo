@@ -1,0 +1,5 @@
+# CQ: Which agents are AI agents?
+# ex:coder is only typed :CodingAgent, so this needs the subclass inference.
+# expect: rows >= 2
+PREFIX : <https://example.org/agent-ops#>
+SELECT ?agent WHERE { ?agent a :AIAgent . }

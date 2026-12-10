@@ -1,0 +1,32 @@
+@prefix :     <https://example.org/agent-ops#> .
+@prefix ex:   <https://example.org/agent-ops/data/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex:planner a :AIAgent ; rdfs:label "Planner agent" ;
+    :hasSkill ex:specWriting ; :usesTool ex:github .
+
+ex:coder a :CodingAgent ; rdfs:label "Coding agent" ;
+    :hasSkill ex:codeChange ; :usesTool ex:github , ex:shell .
+
+ex:alice a :HumanAgent ; rdfs:label "Alice (reviewer)" .
+
+ex:github a :Tool ; rdfs:label "GitHub CLI" .
+ex:shell  a :Tool ; rdfs:label "Shell" .
+
+ex:specWriting a :Skill ; rdfs:label "Spec writing" .
+ex:codeChange  a :Skill ; rdfs:label "Code change" .
+
+ex:writeSpec a :Task ; rdfs:label "Write a spec" ; :requiresSkill ex:specWriting .
+ex:fixBug    a :Task ; rdfs:label "Fix a bug"    ; :requiresSkill ex:codeChange .
+
+ex:ciGate a :QualityGate ; rdfs:label "CI green" .
+
+ex:run1 a :Run ; :performedBy ex:planner ; :executesTask ex:writeSpec ;
+    :startedAt "2026-12-01T09:00:00Z"^^xsd:dateTime ; :produced ex:specDoc .
+
+ex:run2 a :Run ; :performedBy ex:coder ; :executesTask ex:fixBug ;
+    :startedAt "2026-12-02T10:30:00Z"^^xsd:dateTime ; :produced ex:pr42 .
+
+ex:specDoc a :Artifact ; rdfs:label "Spec document" ; :reviewedBy ex:alice .
+ex:pr42    a :Artifact ; rdfs:label "Pull request 42" ; :passedGate ex:ciGate .

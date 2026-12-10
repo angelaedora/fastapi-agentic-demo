@@ -1,0 +1,125 @@
+@prefix :      <https://example.org/agent-ops#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+
+# A deliberately tiny ontology of "agent operations": who (agent) ran what
+# (task) with which tools/skills, and what came out (artifact) and how it was
+# checked (quality gate). Swap this file for your own domain; keep the pattern.
+
+<https://example.org/agent-ops> a owl:Ontology ;
+    dcterms:title "Agent Operations (example ontology)"@en ;
+    dcterms:description "Tiny worked example for the semantic-ontologies reference kit."@en ;
+    owl:versionInfo "0.1.0" .
+
+### Classes ###################################################################
+
+:Agent a owl:Class ;
+    rdfs:label "Agent"@en ;
+    skos:definition "Something that performs runs of tasks, either a software agent or a person."@en ;
+    skos:closeMatch prov:Agent .
+
+:AIAgent a owl:Class ;
+    rdfs:subClassOf :Agent ;
+    owl:disjointWith :HumanAgent ;
+    rdfs:label "AI agent"@en ;
+    skos:definition "An agent implemented as software, typically an LLM with tools."@en .
+
+:CodingAgent a owl:Class ;
+    rdfs:subClassOf :AIAgent ;
+    rdfs:label "Coding agent"@en ;
+    skos:definition "An AI agent whose main skill is changing source code."@en .
+
+:HumanAgent a owl:Class ;
+    rdfs:subClassOf :Agent ;
+    rdfs:label "Human agent"@en ;
+    skos:definition "A person acting as an agent, for example a reviewer."@en .
+
+:Tool a owl:Class ;
+    rdfs:label "Tool"@en ;
+    skos:definition "A capability an agent can call, such as a shell, an API, or an MCP server."@en .
+
+:Skill a owl:Class ;
+    rdfs:label "Skill"@en ;
+    skos:definition "A reusable bundle of instructions and know-how an agent can apply."@en .
+
+:Task a owl:Class ;
+    rdfs:label "Task"@en ;
+    skos:definition "A unit of work that can be requested and executed."@en .
+
+:Run a owl:Class ;
+    rdfs:label "Run"@en ;
+    skos:definition "One execution of a task by one agent at a point in time."@en ;
+    skos:closeMatch prov:Activity .
+
+:Artifact a owl:Class ;
+    rdfs:label "Artifact"@en ;
+    skos:definition "Anything a run produces, such as a pull request, a report, or a file."@en ;
+    skos:closeMatch prov:Entity .
+
+:QualityGate a owl:Class ;
+    rdfs:label "Quality gate"@en ;
+    skos:definition "An automated or human check an artifact must pass before it is accepted."@en .
+
+### Object properties #########################################################
+
+:usesTool a owl:ObjectProperty ;
+    rdfs:domain :Agent ; rdfs:range :Tool ;
+    rdfs:label "uses tool"@en ;
+    skos:definition "Links an agent to a tool it is allowed to call."@en .
+
+:hasSkill a owl:ObjectProperty ;
+    rdfs:domain :Agent ; rdfs:range :Skill ;
+    rdfs:label "has skill"@en ;
+    skos:definition "Links an agent to a skill it can apply."@en .
+
+:requiresSkill a owl:ObjectProperty ;
+    rdfs:domain :Task ; rdfs:range :Skill ;
+    rdfs:label "requires skill"@en ;
+    skos:definition "Links a task to a skill needed to do it."@en .
+
+:performedBy a owl:ObjectProperty ;
+    rdfs:domain :Run ; rdfs:range :Agent ;
+    rdfs:label "performed by"@en ;
+    skos:definition "Links a run to the agent that executed it."@en .
+
+:executesTask a owl:ObjectProperty ;
+    rdfs:domain :Run ; rdfs:range :Task ;
+    rdfs:label "executes task"@en ;
+    skos:definition "Links a run to the task it carried out."@en .
+
+:produced a owl:ObjectProperty ;
+    owl:inverseOf :producedBy ;
+    rdfs:domain :Run ; rdfs:range :Artifact ;
+    rdfs:label "produced"@en ;
+    skos:definition "Links a run to an artifact it created."@en .
+
+:producedBy a owl:ObjectProperty ;
+    rdfs:label "produced by"@en ;
+    skos:definition "Links an artifact to the run that created it. Inverse of produced."@en .
+
+:checkedBy a owl:ObjectProperty ;
+    rdfs:domain :Artifact ; rdfs:range :QualityGate ;
+    rdfs:label "checked by"@en ;
+    skos:definition "Links an artifact to a quality gate it was submitted to, pass or fail."@en .
+
+:passedGate a owl:ObjectProperty ;
+    rdfs:subPropertyOf :checkedBy ;
+    rdfs:label "passed gate"@en ;
+    skos:definition "Links an artifact to a quality gate it passed. Implies checked by."@en .
+
+:reviewedBy a owl:ObjectProperty ;
+    rdfs:domain :Artifact ; rdfs:range :HumanAgent ;
+    rdfs:label "reviewed by"@en ;
+    skos:definition "Links an artifact to a person who reviewed and accepted it."@en .
+
+### Datatype properties #######################################################
+
+:startedAt a owl:DatatypeProperty ;
+    rdfs:domain :Run ; rdfs:range xsd:dateTime ;
+    rdfs:label "started at"@en ;
+    skos:definition "When the run started."@en .

@@ -1,0 +1,17 @@
+# EXPECTED TO FAIL SHACL (but be logically consistent). Proves the shapes bite.
+@prefix :     <https://example.org/agent-ops#> .
+@prefix ex:   <https://example.org/agent-ops/data/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# AI agent with no skill and no label.
+ex:lazy a :AIAgent .
+
+# Task that names no required skill.
+ex:vague a :Task ; rdfs:label "Do something" .
+
+# Run with no performing agent and no start time.
+ex:badRun a :Run ; :executesTask ex:vague ; :produced ex:orphanReport .
+
+# Artifact with neither a passed gate nor a human review.
+ex:orphanReport a :Artifact ; rdfs:label "Unchecked report" .

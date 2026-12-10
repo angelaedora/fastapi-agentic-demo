@@ -25,6 +25,9 @@ dev = [
     "types-PyYAML",
     "pyyaml>=6",
     "schemathesis>=3.30",
+    "rdflib==7.6.0",
+    "pyshacl==0.40.2",
+    "owlrl==7.6.2",
 ]
 
 [build-system]
@@ -38,7 +41,8 @@ packages = ["src/tasks_api"]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests", "tools"]
-extend-exclude = ["vendor", ".cursor", ".claude"]
+extend-exclude = ["vendor", ".cursor", ".claude", "ontology"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "T20", "ERA", "PTH", "TID", "S", "PL", "N"]
@@ -58,7 +62,7 @@ ban-relative-imports = "all"
 strict = true
 python_version = "3.11"
 mypy_path = ["src", "tools"]
-files = ["src", "tests", "tools/verify_cli"]
+files = ["src", "tests", "tools/verify_cli", "tools/ontology_loop"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]

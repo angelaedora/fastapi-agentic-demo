@@ -1,0 +1,5 @@
+# CQ: Which artifacts were submitted to a quality gate (pass or fail)?
+# Needs the sub-property inference passedGate -> checkedBy.
+# expect: rows >= 1
+PREFIX : <https://example.org/agent-ops#>
+SELECT ?artifact ?gate WHERE { ?artifact :checkedBy ?gate . }

@@ -1,0 +1,4 @@
+# CQ: Which tools does each agent use?
+# expect: rows >= 3
+PREFIX : <https://example.org/agent-ops#>
+SELECT ?agent ?tool WHERE { ?agent :usesTool ?tool . }
