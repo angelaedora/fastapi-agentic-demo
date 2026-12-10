@@ -34,6 +34,13 @@ uv run tools/verify all --start --json
 - For a change to request/response shapes, also run `uv run tools/verify fuzz --start` and report the junit totals.
 - Never kill processes by name. `tools/verify stop` stops only the server it started.
 
+## Living ontology
+
+- `ontology/` is the semantic-ontologies kit (ported with its PORTING.md, Option B). Do not edit `ontology/validate.py`, `docs/` or `example/` by hand; re-port instead.
+- `ontology/tasks-app/ontology.ttl` is generated from `core.ttl` (people) and `learned.json` (the loop). Run `uv run tools/ontology-update build` after editing either; `make ontology-check` must pass.
+- The repo is public: no task titles, descriptions, names, emails or secrets in `ontology/`. The privacy gate and `tests/test_ontology_loop.py` enforce it.
+- Full ontology rules: `ontology/AGENTS.snippet.md` and the `ontology-engineering` skill. How the loop works: `docs/LIVING_ONTOLOGY.md`.
+
 ## pstack and the verification skill
 
 - pstack 0.15.36 (`cursor/plugins@ae5650f`) is vendored: skills in `.cursor/skills/`, agents in `.cursor/agents/`, upstream docs and provenance in `vendor/pstack/`, mirrored for Claude Code via `.claude/` symlinks. Do not edit vendored files; run `tools/sync-pstack <ref>`.

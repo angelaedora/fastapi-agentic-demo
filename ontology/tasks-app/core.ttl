@@ -1,0 +1,128 @@
+@prefix :        <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema:  <https://schema.org/> .
+
+# Hand-written core of the tasks-api ontology. People own this file.
+# The living-ontology loop never edits it; it appends learned terms after it
+# when it builds ontology.ttl (see learned.json and ../../docs/LIVING_ONTOLOGY.md).
+
+<https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app> a owl:Ontology ;
+    dcterms:title "tasks-api ontology"@en ;
+    dcterms:description "Concepts behind the tasks-api app. A hand-written core, plus terms learned from the app's live data and certified by a person through a pull request."@en .
+
+### Annotation properties used by the loop ####################################
+
+:cueWord a owl:AnnotationProperty ;
+    rdfs:label "cue word"@en ;
+    skos:definition "The normalized word in the app's data that signals this term."@en .
+
+:learnedFrom a owl:AnnotationProperty ;
+    rdfs:label "learned from"@en ;
+    skos:definition "The kind of aggregate evidence a learned term came from: title-verb, text-term, categorical-value, record-field, co-occurrence or llm-grouping."@en .
+
+:firstSeenIn a owl:AnnotationProperty ;
+    rdfs:label "first seen in"@en ;
+    skos:definition "The ontology version that first contained this term."@en .
+
+:sourceField a owl:AnnotationProperty ;
+    rdfs:label "source field"@en ;
+    skos:definition "The name of the field in a task record that this property maps to."@en .
+
+:sourceValue a owl:AnnotationProperty ;
+    rdfs:label "source value"@en ;
+    skos:definition "The literal value the app uses for this enumeration member."@en .
+
+### Classes ###################################################################
+
+:Task a owl:Class ;
+    rdfs:label "Task"@en ;
+    skos:definition "A unit of work a client tracks in tasks-api, with a title, an optional description and a status."@en ;
+    skos:closeMatch schema:Action ;
+    :cueWord "task" ;
+    owl:disjointWith :TaskStatus , :Topic .
+
+:TaskStatus a owl:Class ;
+    rdfs:label "Task status"@en ;
+    skos:definition "A stage in a task's lifecycle, taken from the fixed set of values the app accepts."@en ;
+    :cueWord "status" ;
+    owl:disjointWith :Topic .
+
+:Topic a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Topic"@en ;
+    skos:definition "A subject that tasks are about, learned from words that recur across many tasks."@en ;
+    :cueWord "topic" .
+
+### Properties ################################################################
+
+:hasStatus a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :Task ;
+    rdfs:range :TaskStatus ;
+    rdfs:label "has status"@en ;
+    skos:definition "Links a task to its current status."@en ;
+    :sourceField "status" .
+
+:hasTopic a owl:ObjectProperty ;
+    rdfs:domain :Task ;
+    rdfs:range :Topic ;
+    rdfs:label "has topic"@en ;
+    skos:definition "Links a task to a subject it is about."@en .
+
+:taskId a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Task ;
+    rdfs:range xsd:integer ;
+    rdfs:label "task id"@en ;
+    skos:definition "The server-assigned integer that identifies a task."@en ;
+    :sourceField "id" ;
+    :cueWord "id" .
+
+:title a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Task ;
+    rdfs:range xsd:string ;
+    rdfs:label "title"@en ;
+    skos:definition "A short name for the task, unique ignoring case, 1 to 200 characters."@en ;
+    :sourceField "title" ;
+    :cueWord "title" .
+
+:description a owl:DatatypeProperty ;
+    rdfs:domain :Task ;
+    rdfs:range xsd:string ;
+    rdfs:label "description"@en ;
+    skos:definition "Optional free text explaining the task, up to 2000 characters."@en ;
+    :sourceField "description" ;
+    :cueWord "description" .
+
+:createdAt a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Task ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "created at"@en ;
+    skos:definition "When the server created the task, in UTC. It never changes."@en ;
+    :sourceField "created_at" .
+
+### Status values from the API contract #######################################
+
+:status-todo a :TaskStatus , owl:NamedIndividual ;
+    rdfs:label "To do"@en ;
+    skos:definition "Not started yet. The default status of a new task."@en ;
+    :sourceValue "todo" ;
+    :cueWord "todo" .
+
+:status-doing a :TaskStatus , owl:NamedIndividual ;
+    rdfs:label "Doing"@en ;
+    skos:definition "In progress."@en ;
+    :sourceValue "doing" ;
+    :cueWord "doing" .
+
+:status-done a :TaskStatus , owl:NamedIndividual ;
+    rdfs:label "Done"@en ;
+    skos:definition "Finished."@en ;
+    :sourceValue "done" ;
+    :cueWord "done" .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :status-todo :status-doing :status-done ) .

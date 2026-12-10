@@ -1,0 +1,57 @@
+@prefix :     <https://example.org/agent-ops#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# SHACL checks DATA against rules. OWL says what can be true; SHACL says what
+# must be present. Closed-world "must have" rules belong here, not in OWL.
+
+:RunShape a sh:NodeShape ;
+    sh:targetClass :Run ;
+    sh:property [
+        sh:path :performedBy ; sh:class :Agent ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A run needs exactly one performing agent."
+    ] ;
+    sh:property [
+        sh:path :executesTask ; sh:class :Task ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A run needs exactly one task."
+    ] ;
+    sh:property [
+        sh:path :startedAt ; sh:datatype xsd:dateTime ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A run needs one start time (xsd:dateTime)."
+    ] .
+
+:ArtifactShape a sh:NodeShape ;
+    sh:targetClass :Artifact ;
+    sh:property [
+        sh:path [ sh:inversePath :produced ] ;
+        sh:minCount 1 ;
+        sh:message "An artifact must be produced by a run."
+    ] ;
+    # Policy: nothing is accepted without a passed gate or a human review.
+    sh:or (
+        [ sh:path :passedGate ; sh:minCount 1 ]
+        [ sh:path :reviewedBy ; sh:minCount 1 ]
+    ) ;
+    sh:message "An artifact needs a passed quality gate or a human review." .
+
+:AIAgentShape a sh:NodeShape ;
+    sh:targetClass :AIAgent ;
+    sh:property [
+        sh:path :hasSkill ; sh:minCount 1 ;
+        sh:message "An AI agent needs at least one skill."
+    ] ;
+    sh:property [
+        sh:path rdfs:label ; sh:minCount 1 ;
+        sh:message "Every AI agent needs a label."
+    ] .
+
+:TaskShape a sh:NodeShape ;
+    sh:targetClass :Task ;
+    sh:property [
+        sh:path :requiresSkill ; sh:class :Skill ; sh:minCount 1 ;
+        sh:message "A task must name at least one required skill."
+    ] .

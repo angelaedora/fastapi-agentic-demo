@@ -1,0 +1,4 @@
+# CQ: Which tasks are in each status?
+# expect: rows >= 3
+PREFIX : <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#>
+SELECT ?task ?status WHERE { ?task a :Task ; :hasStatus ?status . }

@@ -174,6 +174,29 @@ curl -s -X POST localhost:8000/tasks -H 'content-type: application/json' -d '{"t
 
 `405` is returned for a method a path does not support. Its `Allow` header lists every method the path does support, for example `Allow: GET, POST` on `/tasks`.
 
+## Living ontology
+
+The app keeps an OWL ontology of its own domain in [`ontology/tasks-app/`](ontology/tasks-app/), and that ontology grows from the app's live data. A loop reads only the tasks created since its last run. It counts recurring verbs, topics, status values and fields across records, and proposes new terms once a word has appeared in at least 3 records. It then runs the ontology gates and a privacy check, and opens a pull request. Merging the PR is what certifies the new terms. Only aggregate counts reach git, never task contents.
+
+```mermaid
+flowchart LR
+    A["Trigger<br/>weekly / manual / make ontology-update"] --> B["Extract<br/>records with id > watermark"]
+    B --> C["Aggregate<br/>scrub PII, count words per record"]
+    C --> D["Propose<br/>reuse terms first; rules or LLM"]
+    D --> E["Gate<br/>validate.py + privacy + leak check"]
+    E --> F["PR<br/>ontology/auto-update"]
+    F --> G["You merge = certified<br/>version + changelog"]
+```
+
+```bash
+export ONTOLOGY_HASH_KEY=...   # generate once with `openssl rand -hex 32`, keep it secret, reuse it
+make ontology-preview    # show what it would propose from ./tasks.db
+make ontology-update     # open or update the PR
+make ontology-check      # gates on the committed ontology (also part of make check)
+```
+
+Details, secrets and the review flow are in [`docs/LIVING_ONTOLOGY.md`](docs/LIVING_ONTOLOGY.md).
+
 ## Logs
 
 Every request writes one JSON line to `TASKS_LOG_FILE` and stderr:

@@ -1,0 +1,65 @@
+name: ontology-update
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Read and propose, but do not open a PR (result goes to the job summary)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ontology-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      ONTOLOGY_SOURCE: http
+      ONTOLOGY_SOURCE_URL: ${{ secrets.ONTOLOGY_SOURCE_URL }}
+      ONTOLOGY_SOURCE_TOKEN: ${{ secrets.ONTOLOGY_SOURCE_TOKEN }}
+      ONTOLOGY_HASH_KEY: ${{ secrets.ONTOLOGY_HASH_KEY }}
+      ONTOLOGY_LLM_API_KEY: ${{ secrets.ONTOLOGY_LLM_API_KEY }}
+      ONTOLOGY_LLM_MODEL: ${{ vars.ONTOLOGY_LLM_MODEL }}
+      ONTOLOGY_LLM_BASE_URL: ${{ vars.ONTOLOGY_LLM_BASE_URL }}
+      GH_TOKEN: ${{ secrets.ONTOLOGY_PR_TOKEN || github.token }}
+    steps:
+      - name: Check that a live source is configured
+        id: ready
+        run: |
+          if [ -z "$ONTOLOGY_SOURCE_URL" ] || [ -z "$ONTOLOGY_HASH_KEY" ]; then
+            echo "::notice::ONTOLOGY_SOURCE_URL or ONTOLOGY_HASH_KEY is not set, so there is no live data to read from here. Run 'make ontology-update' where the app runs (docs/LIVING_ONTOLOGY.md)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.ONTOLOGY_PR_TOKEN || github.token }}
+
+      - uses: astral-sh/setup-uv@v6
+        if: steps.ready.outputs.go == 'true'
+        with:
+          python-version: "3.11"
+
+      - if: steps.ready.outputs.go == 'true'
+        run: uv sync --locked
+
+      - name: Read new records, propose terms, run every gate, open or update the PR
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            uv run tools/ontology-update run --dry-run
+          else
+            uv run tools/ontology-update run --open-pr
+          fi

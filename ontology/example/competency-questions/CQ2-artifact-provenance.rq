@@ -1,0 +1,8 @@
+# CQ: Which artifact was produced by which run and which agent?
+# Needs the inverse property (producedBy) to be inferred from produced.
+# expect: rows >= 2
+PREFIX : <https://example.org/agent-ops#>
+SELECT ?artifact ?run ?agent WHERE {
+  ?artifact :producedBy ?run .
+  ?run :performedBy ?agent .
+}

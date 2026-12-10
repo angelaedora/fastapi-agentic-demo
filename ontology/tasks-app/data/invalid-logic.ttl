@@ -1,0 +1,6 @@
+@prefix :   <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#> .
+@prefix ex: <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app/example-data#> .
+
+# Must fail the reasoner: a task is never a status.
+ex:confused a :Task ;
+    :hasStatus ex:confused .

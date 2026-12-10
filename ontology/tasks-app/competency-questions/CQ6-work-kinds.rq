@@ -1,0 +1,5 @@
+# CQ: Which kinds of work has the app learned, and which verb signals each?
+# expect: rows >= 0
+PREFIX :    <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?kind ?verb WHERE { ?kind rdfs:subClassOf :Task ; :learnedFrom "title-verb" ; :cueWord ?verb . }

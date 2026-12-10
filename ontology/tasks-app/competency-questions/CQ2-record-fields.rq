@@ -1,0 +1,4 @@
+# CQ: Which fields does a task record carry, and which property models each?
+# expect: rows >= 5
+PREFIX : <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#>
+SELECT ?property ?field WHERE { ?property :sourceField ?field . }

@@ -1,0 +1,7 @@
+# CQ: Is there a learned term that does not say which version introduced it or which word signals it?
+# expect: ask false
+PREFIX : <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#>
+ASK {
+  ?term :learnedFrom ?kind .
+  FILTER (NOT EXISTS { ?term :firstSeenIn ?v } || (?kind != "llm-grouping" && NOT EXISTS { ?term :cueWord ?c }))
+}

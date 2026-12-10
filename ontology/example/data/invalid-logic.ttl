@@ -1,0 +1,6 @@
+# EXPECTED TO FAIL THE REASONER GATE. AIAgent and HumanAgent are disjoint.
+@prefix :     <https://example.org/agent-ops#> .
+@prefix ex:   <https://example.org/agent-ops/data/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:hybrid a :AIAgent , :HumanAgent ; rdfs:label "Impossible agent" .

@@ -1,0 +1,7 @@
+# CQ: Is there a task that needs a skill no agent has?
+# expect: ask false
+PREFIX : <https://example.org/agent-ops#>
+ASK {
+  ?task :requiresSkill ?skill .
+  FILTER NOT EXISTS { ?agent :hasSkill ?skill }
+}

@@ -1,0 +1,7 @@
+@prefix :    <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#> .
+@prefix ex:  <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app/example-data#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Must fail SHACL: no title and no status.
+ex:task-bad a :Task ;
+    :createdAt "2026-01-01T00:00:00Z"^^xsd:dateTime .
