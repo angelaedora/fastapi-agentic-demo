@@ -1,0 +1,9 @@
+# CQ: Is there a learned term without a label or a definition?
+# expect: ask false
+PREFIX :    <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+ASK {
+  ?term :learnedFrom ?kind .
+  FILTER (NOT EXISTS { ?term rdfs:label ?l } || NOT EXISTS { ?term skos:definition ?d })
+}

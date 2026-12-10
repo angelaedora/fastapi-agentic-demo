@@ -1,0 +1,16 @@
+# Settings for the living-ontology loop (tools/ontology-update). Environment variables override [source].
+
+[source]
+adapter = "sqlite"
+table = "tasks"
+id_field = "id"
+title_field = "title"
+text_fields = ["title", "description"]
+categorical_fields = ["status"]
+internal_fields = ["title_key"]
+page_size = 100
+
+[thresholds]
+min_records = 3
+max_new_terms = 12
+related_min_records = 3

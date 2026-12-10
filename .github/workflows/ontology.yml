@@ -1,0 +1,30 @@
+name: ontology
+
+on:
+  push:
+    branches: [main]
+    paths: ["ontology/**", "tools/ontology_loop/**", ".github/workflows/ontology*.yml"]
+  pull_request:
+    paths: ["ontology/**", "tools/ontology_loop/**", ".github/workflows/ontology*.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: angelaedora/semantic-ontologies/.github/workflows/ontology-validate.yml@b01c30f2bc812e152bb4a3d3f0e98a622b6af91e
+    with:
+      path: ontology
+      dir: tasks-app
+      hermit: true
+
+  privacy-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked
+      - run: make ontology-check

@@ -1,0 +1,32 @@
+@prefix :     <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Closed-world rules for task data, mirroring the API contract in README.md.
+
+:TaskShape a sh:NodeShape ;
+    sh:targetClass :Task ;
+    sh:property [
+        sh:path :title ; sh:datatype xsd:string ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 200 ;
+        sh:message "A task needs exactly one title of 1 to 200 characters."
+    ] ;
+    sh:property [
+        sh:path :description ; sh:datatype xsd:string ;
+        sh:maxCount 1 ; sh:maxLength 2000 ;
+        sh:message "A task has at most one description of up to 2000 characters."
+    ] ;
+    sh:property [
+        sh:path :hasStatus ; sh:class :TaskStatus ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A task needs exactly one status."
+    ] ;
+    sh:property [
+        sh:path :createdAt ; sh:datatype xsd:dateTime ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A task needs one creation time (xsd:dateTime)."
+    ] ;
+    sh:property [
+        sh:path :hasTopic ; sh:class :Topic ;
+        sh:message "A task's topics must be Topics."
+    ] .

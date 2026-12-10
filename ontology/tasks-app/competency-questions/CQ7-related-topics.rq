@@ -1,0 +1,9 @@
+# CQ: Which topics tend to come up together, and which broader topic groups them?
+# expect: rows >= 0
+PREFIX :    <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?topic ?related ?broader WHERE {
+  ?topic a :Topic .
+  OPTIONAL { ?topic skos:related ?related }
+  OPTIONAL { ?topic skos:broader ?broader }
+}

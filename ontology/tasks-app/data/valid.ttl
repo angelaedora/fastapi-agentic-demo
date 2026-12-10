@@ -1,0 +1,27 @@
+@prefix :    <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#> .
+@prefix ex:  <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app/example-data#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Made-up fixture data for the validation gates. Never real records.
+
+ex:example-topic a :Topic .
+
+ex:task-1 a :Task ;
+    :taskId 1 ;
+    :title "Example task one" ;
+    :hasStatus :status-todo ;
+    :hasTopic ex:example-topic ;
+    :createdAt "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:task-2 a :Task ;
+    :taskId 2 ;
+    :title "Example task two" ;
+    :description "Made-up description." ;
+    :hasStatus :status-doing ;
+    :createdAt "2026-01-02T00:00:00Z"^^xsd:dateTime .
+
+ex:task-3 a :Task ;
+    :taskId 3 ;
+    :title "Example task three" ;
+    :hasStatus :status-done ;
+    :createdAt "2026-01-03T00:00:00Z"^^xsd:dateTime .

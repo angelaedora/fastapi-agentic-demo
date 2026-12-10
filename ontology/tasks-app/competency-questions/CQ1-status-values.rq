@@ -1,0 +1,4 @@
+# CQ: Which status values can a task have, and what does the app call each one?
+# expect: rows >= 3
+PREFIX : <https://github.com/angelaedora/fastapi-agentic-demo/ontology/tasks-app#>
+SELECT ?status ?value WHERE { ?status a :TaskStatus ; :sourceValue ?value . }
